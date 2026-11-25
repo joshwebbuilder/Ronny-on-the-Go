@@ -1,0 +1,248 @@
+/* =========================================================
+   Ronny on the Go — Animations & Micro-interactions
+   Save this file as: animations.css
+   ========================================================= */
+
+/* Smooth Keyframes */
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes beaconPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(184, 97, 62, 0.65);
+    transform: scale(1);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(184, 97, 62, 0);
+    transform: scale(1.15);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(184, 97, 62, 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes organicFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes scissorSnip {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  30% {
+    transform: rotate(-14deg) scale(1.06);
+  }
+  65% {
+    transform: rotate(10deg) scale(1.06);
+  }
+}
+
+@keyframes priceHighlight {
+  0% {
+    color: #FFFDF9;
+    transform: scale(1);
+  }
+  40% {
+    color: var(--ochre, #C59348);
+    transform: scale(1.08);
+  }
+  100% {
+    color: #FFFDF9;
+    transform: scale(1);
+  }
+}
+
+@keyframes modalSpring {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------------------------------------------------------
+   1. Hero Entrance & Live Dispatch Beacon
+   --------------------------------------------------------- */
+.hero .eyebrow {
+  animation: fadeUpIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero h1 {
+  animation: fadeUpIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.hero p {
+  animation: fadeUpIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.hero-cta {
+  animation: fadeUpIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+.trust-strip {
+  animation: fadeUpIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+}
+
+.eyebrow-dot {
+  animation: beaconPulse 2.2s infinite ease-out;
+}
+
+.hero-visual {
+  animation:
+    fadeScaleIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both,
+    organicFloat 6s ease-in-out 1.2s infinite;
+}
+
+/* ---------------------------------------------------------
+   2. Logo & Button Micro-Interactions
+   --------------------------------------------------------- */
+.logo:hover .logo-icon svg {
+  animation: scissorSnip 0.55s ease-in-out;
+}
+
+.logo-icon {
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.logo:hover .logo-icon {
+  transform: scale(1.05);
+}
+
+/* Warm terracotta/ochre sheen sweep across primary buttons */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 253, 249, 0.24) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.65s ease;
+}
+
+.btn-primary:hover::after {
+  left: 140%;
+}
+
+/* Interactive time pills & zone tags */
+.time-pill {
+  transition: transform 0.18s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.time-pill:active {
+  transform: scale(0.95);
+}
+
+.time-pill.active {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(43, 59, 46, 0.22);
+}
+
+.zone-tag {
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.zone-tag:hover {
+  transform: translateY(-3px);
+  background-color: rgba(197, 147, 72, 0.22);
+  border-color: var(--ochre, #C59348);
+}
+
+/* ---------------------------------------------------------
+   3. Card Hover & Scroll-Reveal Classes
+   --------------------------------------------------------- */
+.step-card,
+.service-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s ease,
+              border-color 0.3s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-6px);
+}
+
+/* Scroll reveal states (activated via JS IntersectionObserver) */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger delays for grid cards */
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.18s; }
+.reveal-delay-3 { transition-delay: 0.28s; }
+.reveal-delay-4 { transition-delay: 0.38s; }
+
+/* ---------------------------------------------------------
+   4. Live Booking Total Pulse & Confirmation Modal
+   --------------------------------------------------------- */
+.price-updated {
+  animation: priceHighlight 0.55s ease;
+}
+
+.modal-overlay.open .modal-box {
+  animation: modalSpring 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ---------------------------------------------------------
+   5. Accessibility: Respect Reduced Motion Preference
+   --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+  }
+}

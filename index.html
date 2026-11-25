@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ronny on the Go | Dial-a-Barber Mobile Grooming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="animations.css" />
+  <style>
+    :root {
+      /* Earthy Color Palette */
+      --bg-cream: #F6F2EA;
+      --bg-sand: #EBE3D5;
+      --bg-card: #FCF9F4;
+      --olive-deep: #2B3B2E;
+      --olive-muted: #465749;
+      --espresso: #3B291E;
+      --terracotta: #B8613E;
+      --terracotta-hover: #9E4F30;
+      --ochre: #C59348;
+      --text-main: #2E241E;
+      --text-muted: #665B52;
+      --border-earth: #DCD2C2;
+      --shadow-soft: 0 14px 36px rgba(43, 59, 46, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .brand-font {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.9rem 1.7rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 2px solid transparent;
+    }
+
+    .btn-primary {
+      background-color: var(--terracotta);
+      color: #FFFDF9;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--terracotta-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(184, 97, 62, 0.28);
+    }
+
+    .btn-outline {
+      border-color: var(--olive-deep);
+      color: var(--olive-deep);
+      background: transparent;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--olive-deep);
+      color: var(--bg-cream);
+    }
+
+    .btn-light {
+      background-color: var(--bg-cream);
+      color: var(--olive-deep);
+    }
+
+    .btn-light:hover {
+      background-color: var(--bg-sand);
+    }
+
+    /* Header & Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: rgba(246, 242, 234, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-earth);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background-color: var(--olive-deep);
+      color: var(--ochre);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-text strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      color: var(--espresso);
+      letter-spacing: 0.3px;
+    }
+
+    .logo-text span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: var(--terracotta);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--terracotta);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .dial-link {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--olive-deep);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--espresso);
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4.5rem 0 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--bg-sand);
+      color: var(--espresso);
+      padding: 0.4rem 0.95rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      border: 1px solid var(--border-earth);
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--terracotta);
+      border-radius: 50%;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5vw, 4.3rem);
+      color: var(--espresso);
+      margin-bottom: 1.3rem;
+    }
+
+    .hero h1 em {
+      color: var(--terracotta);
+      font-style: italic;
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 2.2rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.8rem;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      padding-top: 1.8rem;
+      border-top: 1px solid var(--border-earth);
+    }
+
+    .trust-item strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--olive-deep);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .trust-item span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Hero Feature Card */
+    .hero-visual {
+      background-color: var(--olive-deep);
+      color: var(--bg-cream);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      position: relative;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(197, 147, 72, 0.3);
+    }
+
+    .hero-visual::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--ochre);
+      border-radius: var(--radius-lg);
+      z-index: -1;
+      opacity: 0.45;
+    }
+
+    .visual-badge {
+      display: inline-block;
+      background: rgba(197, 147, 72, 0.2);
+      color: var(--ochre);
+      padding: 0.35rem 0.8rem;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-visual h3 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #FFFDF9;
+    }
+
+    .kit-list {
+      list-style: none;
+      margin: 1.5rem 0 2rem;
+    }
+
+    .kit-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+      font-size: 0.95rem;
+      color: #E2DDD2;
+    }
+
+    .kit-check {
+      color: var(--ochre);
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .quick-dial-box {
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .quick-dial-box small {
+      display: block;
+      color: var(--ochre);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .quick-dial-box strong {
+      font-size: 1.15rem;
+      color: #FFF;
+    }
+
+    /* Section Headers */
+    .section {
+      padding: 5rem 0;
+    }
+
+    .section-alt {
+      background-color: var(--bg-sand);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 3.5rem;
+    }
+
+    .section-header span {
+      color: var(--terracotta);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: block;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(2.1rem, 3.5vw, 2.9rem);
+      color: var(--espresso);
+      margin-bottom: 0.8rem;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+    }
+
+    /* How It Works */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .step-card {
+      background-color: var(--bg-card);
+      padding: 2.2rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-earth);
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .step-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: rgba(184, 97, 62, 0.25);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .step-card h3 {
+      font-size: 1.5rem;
+      color: var(--espresso);
+      margin-bottom: 0.6rem;
+    }
+
+    .step-card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Services Menu */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.6rem;
+    }
+
+    .service-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-earth);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+
+    .service-card:hover {
+      border-color: var(--terracotta);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .service-card.featured {
+      border: 2px solid var(--olive-deep);
+      position: relative;
+    }
+
+    .popular-tag {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background-color: var(--olive-deep);
+      color: var(--ochre);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.28rem 0.75rem;
+      border-radius: 50px;
+    }
+
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .service-top h3 {
+      font-size: 1.45rem;
+      color: var(--espresso);
+    }
+
+    .price {
+      font-weight: 700;
+      color: var(--terracotta);
+      font-size: 1.1rem;
+      white-space: nowrap;
+    }
+
+    .duration {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--olive-muted);
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+    }
+
+    .service-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 1.6rem;
+    }
+
+    .btn-select-service {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 50px;
+      border: 1.5px solid var(--olive-deep);
+      background: transparent;
+      color: var(--olive-deep);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-select-service:hover {
+      background-color: var(--olive-deep);
+      color: var(--bg-cream);
+    }
+
+    /* Booking Section */
+    .booking-wrapper {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .booking-form-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-earth);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-earth);
+      background-color: #FFFDF9;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--terracotta);
+    }
+
+    /* Time Slot Pills */
+    .time-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    .time-pill {
+      padding: 0.65rem 0.4rem;
+      text-align: center;
+      border: 1.5px solid var(--border-earth);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #FFFDF9;
+      color: var(--text-main);
+      transition: all 0.2s;
+    }
+
+    .time-pill:hover {
+      border-color: var(--terracotta);
+    }
+
+    .time-pill.active {
+      background-color: var(--olive-deep);
+      color: var(--bg-cream);
+      border-color: var(--olive-deep);
+    }
+
+    /* Booking Summary Sidebar */
+    .summary-card {
+      background-color: var(--espresso);
+      color: var(--bg-cream);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem;
+      position: sticky;
+      top: 95px;
+    }
+
+    .summary-card h3 {
+      font-size: 1.75rem;
+      color: var(--ochre);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+      font-size: 0.94rem;
+      color: #E2D9CE;
+    }
+
+    .summary-row strong {
+      color: #FFFDF9;
+      text-align: right;
+    }
+
+    .summary-total {
+      margin-top: 1.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-total span {
+      font-size: 0.95rem;
+      color: var(--ochre);
+      font-weight: 600;
+    }
+
+    .summary-total strong {
+      font-size: 1.6rem;
+      font-family: 'Cormorant Garamond', serif;
+      color: #FFF;
+    }
+
+    .summary-note {
+      margin-top: 1.5rem;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1rem;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      color: #D8CFC2;
+    }
+
+    /* Service Zones & Standards */
+    .zones-banner {
+      background-color: var(--olive-deep);
+      color: var(--bg-cream);
+      border-radius: var(--radius-lg);
+      padding: 3rem;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .zones-banner h2 {
+      font-size: 2.3rem;
+      color: #FFFDF9;
+      margin-bottom: 0.8rem;
+    }
+
+    .zones-banner p {
+      color: #D5DDD6;
+      margin-bottom: 1.5rem;
+    }
+
+    .zone-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .zone-tag {
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(197, 147, 72, 0.35);
+      color: var(--bg-cream);
+      padding: 0.45rem 0.95rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+    }
+
+    .standards-box {
+      background: rgba(0, 0, 0, 0.18);
+      padding: 1.8rem;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--ochre);
+    }
+
+    .standards-box h4 {
+      color: var(--ochre);
+      font-size: 1.1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .standards-box p {
+      font-size: 0.9rem;
+      margin-bottom: 0;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #231913;
+      color: #D8CFC2;
+      padding: 4rem 0 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 2.5rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .footer-brand h3 {
+      font-size: 1.8rem;
+      color: #FFFDF9;
+      margin-bottom: 0.7rem;
+    }
+
+    .footer-brand p {
+      font-size: 0.9rem;
+      max-width: 340px;
+      color: #B4A99B;
+    }
+
+    .footer-col h4 {
+      color: var(--ochre);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .footer-col a:hover {
+      color: var(--terracotta);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 1.8rem;
+      font-size: 0.85rem;
+      color: #8F8477;
+    }
+
+    /* Confirmation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 25, 19, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-cream);
+      border-radius: var(--radius-lg);
+      max-width: 490px;
+      width: 100%;
+      padding: 2.5rem;
+      text-align: center;
+      border: 2px solid var(--olive-deep);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      animation: popUp 0.28s ease;
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-icon {
+      width: 64px;
+      height: 64px;
+      background-color: var(--olive-deep);
+      color: var(--ochre);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 1.2rem;
+      font-size: 1.8rem;
+    }
+
+    .modal-box h3 {
+      font-size: 2rem;
+      color: var(--espresso);
+      margin-bottom: 0.5rem;
+    }
+
+    .ref-badge {
+      display: inline-block;
+      background: var(--bg-sand);
+      padding: 0.35rem 0.9rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--terracotta);
+      margin-bottom: 1.2rem;
+    }
+
+    .modal-details {
+      background: #FFFDF9;
+      border: 1px solid var(--border-earth);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      text-align: left;
+      font-size: 0.9rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .modal-details p {
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .booking-wrapper,
+      .zones-banner,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-actions .dial-link {
+        display: none;
+      }
+
+      .nav-links.active {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-cream);
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-earth);
+        gap: 1.2rem;
+      }
+
+      .mobile-toggle {
+        display: block;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .time-slots {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <!-- Scissors & Compass SVG -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <strong>Ronny on the Go</strong>
+          <span>Dial-a-Barber</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#areas">Service Areas</a></li>
+        <li><a href="#book">Book Barber</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="tel:+254700123456" class="dial-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          +254 700 123 456
+        </a>
+        <a href="#book" class="btn btn-primary" style="padding: 0.65rem 1.25rem; font-size: 0.86rem;">Book Now</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Mobile Barbershop &bull; Home, Office &amp; Events
+        </div>
+        <h1>Sharp Cuts, <em>Rooted</em> in Convenience.</h1>
+        <p>Skip the traffic and the waiting room. Ronny on the Go brings a master barber, sanitized tools, and a luxury hot-towel grooming experience straight to your living room, office, or hotel.</p>
+        <div class="hero-cta">
+          <a href="#book" class="btn btn-primary">Book a Barber Now</a>
+          <a href="tel:+254700123456" class="btn btn-outline">
+            Call to Dispatch
+          </a>
+        </div>
+        <div class="trust-strip">
+          <div class="trust-item">
+            <strong>45 Mins</strong>
+            <span>Average dispatch time</span>
+          </div>
+          <div class="trust-item">
+            <strong>100% Sterile</strong>
+            <span>Hospital-grade sanitation</span>
+          </div>
+          <div class="trust-item">
+            <strong>Zero Mess</strong>
+            <span>Drop-cloth &amp; vacuum cleanup</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <span class="visual-badge">The Mobile Studio</span>
+        <h3>Everything we bring to your doorstep</h3>
+        <ul class="kit-list">
+          <li>
+            <span class="kit-check">&#10003;</span>
+            <span>Cordless precision clippers, straight razors &amp; UV-sterilized shears</span>
+          </li>
+          <li>
+            <span class="kit-check">&#10003;</span>
+            <span>Portable salon lighting &amp; ergonomic headrest attachment</span>
+          </li>
+          <li>
+            <span class="kit-check">&#10003;</span>
+            <span>Organic earthy beard oils, cedarwood aftershave &amp; hot towels</span>
+          </li>
+          <li>
+            <span class="kit-check">&#10003;</span>
+            <span>Full floor mat &amp; handheld vac — we leave your space spotless</span>
+          </li>
+        </ul>
+        <div class="quick-dial-box">
+          <div>
+            <small>Instant Dispatch Line</small>
+            <strong>0700 123 456</strong>
+          </div>
+          <a href="#book" class="btn btn-light" style="padding: 0.6rem 1.1rem; font-size: 0.85rem;">Schedule &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span>Simple Process</span>
+        <h2>How Dial-a-Barber Works</h2>
+        <p>Three effortless steps from booking on your phone to stepping out looking sharp.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Pick Your Cut &amp; Time</h3>
+          <p>Select your grooming service below, choose your preferred barber, and lock in a time slot that fits your schedule—even early mornings or late evenings.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>We Come to You</h3>
+          <p>Ronny or a vetted senior barber arrives at your home, office, or hotel with a self-contained grooming kit. All we need is a regular chair and a plug point (optional).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Fresh Cut, Zero Commute</h3>
+          <p>Enjoy a calm, personalized grooming session with hot-towel finish and thorough cleanup. Pay smoothly via M-Pesa, card, or cash once you're thrilled.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Menu -->
+  <section id="services" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span>Grooming Menu</span>
+        <h2>Crafted Services, Delivered</h2>
+        <p>All prices include travel within our standard Nairobi zones and full post-cut cleanup.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div>
+            <div class="service-top">
+              <h3>The Executive Fade</h3>
+              <span class="price">KES 1,800</span>
+            </div>
+            <span class="duration">&#9201; 45 Minutes</span>
+            <p>Precision skin, taper, or scissor cut tailored to your head shape, finished with a crisp razor hairline and soothing aloe mist.</p>
+          </div>
+          <button class="btn-select-service" data-service="The Executive Fade" data-price="1800">Select This Cut</button>
+        </div>
+
+        <div class="service-card featured">
+          <span class="popular-tag">Most Popular</span>
+          <div>
+            <div class="service-top">
+              <h3>The Full Ronny</h3>
+              <span class="price">KES 2,800</span>
+            </div>
+            <span class="duration">&#9201; 65 Minutes</span>
+            <p>Our signature haircut + full beard sculpt, steam hot-towel treatment, facial scrub, and organic cedarwood oil finish.</p>
+          </div>
+          <button class="btn-select-service" data-service="The Full Ronny" data-price="2800">Select This Package</button>
+        </div>
+
+        <div class="service-card">
+          <div>
+            <div class="service-top">
+              <h3>Beard Sculpt &amp; Hot Towel</h3>
+              <span class="price">KES 1,300</span>
+            </div>
+            <span class="duration">&#9201; 30 Minutes</span>
+            <p>Sharp beard shaping, cheek &amp; neck straight-razor detailing, eucalyptus hot towel, and conditioning balm massage.</p>
+          </div>
+          <button class="btn-select-service" data-service="Beard Sculpt & Hot Towel" data-price="1300">Select Beard Care</button>
+        </div>
+
+        <div class="service-card">
+          <div>
+            <div class="service-top">
+              <h3>Father &amp; Son Duo</h3>
+              <span class="price">KES 3,200</span>
+            </div>
+            <span class="duration">&#9201; 80 Minutes</span>
+            <p>Two back-to-back tailored haircuts in the comfort of your home. Patient, kid-friendly care included.</p>
+          </div>
+          <button class="btn-select-service" data-service="Father & Son Duo" data-price="3200">Select Duo Pack</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking Section -->
+  <section id="book" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span>Reserve Your Slot</span>
+        <h2>Book Ronny on the Go</h2>
+        <p>Fill out your location and preferred time below for instant dispatch confirmation.</p>
+      </div>
+
+      <div class="booking-wrapper">
+        <form class="booking-form-card" id="bookingForm">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="serviceSelect">1. Choose Service</label>
+              <select id="serviceSelect" required>
+                <option value="The Executive Fade" data-price="1800">The Executive Fade — KES 1,800 (45 mins)</option>
+                <option value="The Full Ronny" data-price="2800" selected>The Full Ronny (Cut + Beard + Hot Towel) — KES 2,800 (65 mins)</option>
+                <option value="Beard Sculpt & Hot Towel" data-price="1300">Beard Sculpt &amp; Hot Towel — KES 1,300 (30 mins)</option>
+                <option value="Father & Son Duo" data-price="3200">Father &amp; Son Duo — KES 3,200 (80 mins)</option>
+                <option value="Groom / Event Group" data-price="6500">Groom &amp; Groomsmen Prep (Up to 3) — KES 6,500</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="barberSelect">2. Preferred Barber</label>
+              <select id="barberSelect">
+                <option value="Ronny (Founder & Master Barber)">Ronny (Founder &amp; Master Barber)</option>
+                <option value="Kev (Fade & Beard Specialist)">Kev (Fade &amp; Beard Specialist)</option>
+                <option value="First Available Senior Barber">First Available Senior Barber</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dateInput">3. Appointment Date</label>
+              <input type="date" id="dateInput" required />
+            </div>
+
+            <div class="form-group full">
+              <label>4. Select Arrival Time Window</label>
+              <div class="time-slots" id="timeSlots">
+                <button type="button" class="time-pill" data-time="08:00 AM">08:00 AM</button>
+                <button type="button" class="time-pill active" data-time="10:30 AM">10:30 AM</button>
+                <button type="button" class="time-pill" data-time="01:00 PM">01:00 PM</button>
+                <button type="button" class="time-pill" data-time="03:30 PM">03:30 PM</button>
+                <button type="button" class="time-pill" data-time="05:30 PM">05:30 PM</button>
+                <button type="button" class="time-pill" data-time="07:30 PM">07:30 PM</button>
+                <button type="button" class="time-pill" data-time="09:00 PM">09:00 PM</button>
+                <button type="button" class="time-pill" data-time="ASAP (Express)">ASAP (Express)</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="zoneSelect">5. Neighborhood / Zone</label>
+              <select id="zoneSelect">
+                <option value="Kilimani / Kileleshwa" data-fee="0">Kilimani / Kileleshwa (Free Dispatch)</option>
+                <option value="Westlands / Lavington" data-fee="0">Westlands / Lavington (Free Dispatch)</option>
+                <option value="CBD / Upper Hill" data-fee="0">CBD / Upper Hill (Free Dispatch)</option>
+                <option value="Karen / Lang'ata" data-fee="400">Karen / Lang'ata (+KES 400)</option>
+                <option value="Runda / Gigiri / Muthaiga" data-fee="400">Runda / Gigiri / Muthaiga (+KES 400)</option>
+                <option value="Other Nairobi Area" data-fee="500">Other Nairobi Area (+KES 500)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="paymentMethod">6. Payment Preference</label>
+              <select id="paymentMethod">
+                <option value="M-Pesa on Completion">M-Pesa on Completion</option>
+                <option value="Cash on Completion">Cash on Completion</option>
+                <option value="Card / Mobile Tap">Card / Mobile Tap</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="addressInput">Exact Street, Estate, Apartment / House No.</label>
+              <input type="text" id="addressInput" placeholder="e.g., Argwings Kodhek Rd, Cedar Court, Apt 4B" required />
+            </div>
+
+            <div class="form-group">
+              <label for="clientName">Your Full Name</label>
+              <input type="text" id="clientName" placeholder="e.g., David Kamau" required />
+            </div>
+
+            <div class="form-group">
+              <label for="clientPhone">Phone / WhatsApp Number</label>
+              <input type="tel" id="clientPhone" placeholder="e.g., 0712 345 678" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="notesInput">Style Notes or Gate Instructions (Optional)</label>
+              <textarea id="notesInput" rows="2" placeholder="e.g., Mid skin fade, keep top textured, call on arrival at the gate."></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 1rem;">
+            Confirm Mobile Barber Booking
+          </button>
+        </form>
+
+        <!-- Live Booking Summary -->
+        <aside class="summary-card">
+          <h3>Booking Summary</h3>
+          <div class="summary-row">
+            <span>Service</span>
+            <strong id="sumService">The Full Ronny</strong>
+          </div>
+          <div class="summary-row">
+            <span>Barber</span>
+            <strong id="sumBarber">Ronny</strong>
+          </div>
+          <div class="summary-row">
+            <span>Date</span>
+            <strong id="sumDate">Today</strong>
+          </div>
+          <div class="summary-row">
+            <span>Arrival Slot</span>
+            <strong id="sumTime">10:30 AM</strong>
+          </div>
+          <div class="summary-row">
+            <span>Zone</span>
+            <strong id="sumZone">Kilimani / Kileleshwa</strong>
+          </div>
+          <div class="summary-row">
+            <span>Dispatch Fee</span>
+            <strong id="sumFee">Free</strong>
+          </div>
+
+          <div class="summary-total">
+            <span>Estimated Total</span>
+            <strong id="sumTotal">KES 2,800</strong>
+          </div>
+
+          <div class="summary-note">
+            <strong>No upfront payment required.</strong> You only pay after your cut is complete and you're 100% happy with the look.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Areas & Hygiene -->
+  <section id="areas" class="section">
+    <div class="container">
+      <div class="zones-banner">
+        <div>
+          <h2>Where Ronny Rolls</h2>
+          <p>We operate 7 days a week from 7:00 AM to 10:00 PM across greater Nairobi. Need an early morning pre-flight trim or late-night wedding prep? Give us a call.</p>
+          <div class="zone-tags">
+            <span class="zone-tag">Westlands</span>
+            <span class="zone-tag">Kilimani</span>
+            <span class="zone-tag">Kileleshwa</span>
+            <span class="zone-tag">Lavington</span>
+            <span class="zone-tag">Upper Hill</span>
+            <span class="zone-tag">Karen</span>
+            <span class="zone-tag">Runda &amp; Gigiri</span>
+            <span class="zone-tag">Nairobi CBD</span>
+          </div>
+        </div>
+        <div class="standards-box">
+          <h4>Our Clean-Home Guarantee</h4>
+          <p>Every blade and clipper guard is disinfected with medical-grade Barbicide and UV-C light between clients. W
