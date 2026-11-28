@@ -1138,18 +1138,30 @@
       </div>
 
       <div class="booking-wrapper">
-        <form class="booking-form-card" id="bookingForm">
-          <div class="form-grid">
-            <div class="form-group full">
-              <label for="serviceSelect">1. Choose Service</label>
-              <select id="serviceSelect" required>
-                <option value="The Executive Fade" data-price="1800">The Executive Fade — KES 1,800 (45 mins)</option>
-                <option value="The Full Ronny" data-price="2800" selected>The Full Ronny (Cut + Beard + Hot Towel) — KES 2,800 (65 mins)</option>
-                <option value="Beard Sculpt & Hot Towel" data-price="1300">Beard Sculpt &amp; Hot Towel — KES 1,300 (30 mins)</option>
-                <option value="Father & Son Duo" data-price="3200">Father &amp; Son Duo — KES 3,200 (80 mins)</option>
-                <option value="Groom / Event Group" data-price="6500">Groom &amp; Groomsmen Prep (Up to 3) — KES 6,500</option>
-              </select>
-            </div>
+        <form
+          class="booking-form-card"
+          id="bookingForm"
+          action="https://formspree.io/f/xdegvzlz"
+          method="POST"
+        >
+          <!-- Hidden fields sent to Formspree -->
+          <input type="hidden" name="_subject" id="subjectInput" value="New Ronny on the Go Booking" />
+          <input type="hidden" name="booking_reference" id="refInput" value="" />
+          <input type="hidden" name="arrival_time" id="timeInput" value="10:30 AM" />
+          <input type="hidden" name="dispatch_fee" id="feeInput" value="Free" />
+          <input type="hidden" name="estimated_total" id="totalInput" value="KES 2,800" />
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="serviceSelect">1. Choose Service</label>
+          <select id="serviceSelect" required>
+            <option value="The Executive Fade" data-price="1800">The Executive Fade — KES 1,800 (45 mins)</option>
+            <option value="The Full Ronny" data-price="2800" selected>The Full Ronny (Cut + Beard + Hot Towel) — KES 2,800 (65 mins)</option>
+            <option value="Beard Sculpt & Hot Towel" data-price="1300">Beard Sculpt &amp; Hot Towel — KES 1,300 (30 mins)</option>
+            <option value="Father & Son Duo" data-price="3200">Father &amp; Son Duo — KES 3,200 (80 mins)</option>
+            <option value="Groom / Event Group" data-price="6500">Groom &amp; Groomsmen Prep (Up to 3) — KES 6,500</option>
+          </select>
+        </div>
 
             <div class="form-group">
               <label for="barberSelect">2. Preferred Barber</label>
