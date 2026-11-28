@@ -1288,3 +1288,195 @@
         <div class="standards-box">
           <h4>Our Clean-Home Guarantee</h4>
           <p>Every blade and clipper guard is disinfected with medical-grade Barbicide and UV-C light between clients. W
+          </div>
+                </div>
+              </div>
+            </section>
+          
+            <!-- Footer -->
+            <footer>
+              <div class="container">
+                <div class="footer-grid">
+                  <div class="footer-brand">
+                    <h3>Ronny on the Go</h3>
+                    <p>Premium mobile grooming crafted for busy professionals, families, and events. Rooted in precision, hygiene, and effortless comfort.</p>
+                  </div>
+                  <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                      <li><a href="#how-it-works">How It Works</a></li>
+                      <li><a href="#services">Grooming Menu</a></li>
+                      <li><a href="#book">Book a Barber</a></li>
+                      <li><a href="#areas">Service Zones</a></li>
+                    </ul>
+                  </div>
+                  <div class="footer-col">
+                    <h4>Dial Dispatch</h4>
+                    <ul>
+                      <li>Phone: <a href="tel:+254700123456">+254 700 123 456</a></li>
+                      <li>Email: bookings@ronnyonthego.co.ke</li>
+                      <li>Hours: Mon–Sun, 7:00 AM – 10:00 PM</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="footer-bottom">
+                  &copy; <span id="year"></span> Ronny on the Go Dial-a-Barber. All rights reserved.
+                </div>
+              </div>
+            </footer>
+          
+            <!-- Confirmation Modal -->
+            <div class="modal-overlay" id="confirmModal">
+              <div class="modal-box">
+                <div class="modal-icon">&#10003;</div>
+                <h3>Barber Dispatched!</h3>
+                <span class="ref-badge" id="bookingRef">REF #ROG-4821</span>
+                <p style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 1.2rem;">
+                  Thank you, <strong id="modalName">Client</strong>. Your appointment request is locked in. We will call or WhatsApp you shortly to confirm arrival.
+                </p>
+                <div class="modal-details" id="modalDetails"></div>
+                <div class="modal-actions">
+                  <a href="#" id="whatsappBtn" target="_blank" class="btn btn-primary">Send Details via WhatsApp</a>
+                  <button type="button" class="btn btn-outline" id="closeModal">Done</button>
+                </div>
+              </div>
+            </div>
+          
+            <script>
+              // Set current year and default date (today)
+              document.getElementById('year').textContent = new Date().getFullYear();
+              const dateInput = document.getElementById('dateInput');
+              const todayISO = new Date().toISOString().split('T')[0];
+              dateInput.value = todayISO;
+              dateInput.min = todayISO;
+          
+              // Mobile Menu Toggle
+              const mobileToggle = document.getElementById('mobileToggle');
+              const navLinks = document.getElementById('navLinks');
+              mobileToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+              });
+          
+              // Close mobile menu when clicking a link
+              navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => navLinks.classList.remove('active'));
+              });
+          
+              // Elements for Live Summary
+              const serviceSelect = document.getElementById('serviceSelect');
+              const barberSelect = document.getElementById('barberSelect');
+              const zoneSelect = document.getElementById('zoneSelect');
+              const timePills = document.querySelectorAll('.time-pill');
+          
+              let selectedTime = '10:30 AM';
+          
+              function formatKES(num) {
+                return 'KES ' + Number(num).toLocaleString();
+              }
+          
+              function updateSummary() {
+                const selectedServiceOpt = serviceSelect.options[serviceSelect.selectedIndex];
+                const servicePrice = parseInt(selectedServiceOpt.dataset.price || 0, 10);
+          
+                const selectedZoneOpt = zoneSelect.options[zoneSelect.selectedIndex];
+                const dispatchFee = parseInt(selectedZoneOpt.dataset.fee || 0, 10);
+          
+                const total = servicePrice + dispatchFee;
+          
+                document.getElementById('sumService').textContent = serviceSelect.value;
+                document.getElementById('sumBarber').textContent = barberSelect.value.split('(')[0].trim();
+                document.getElementById('sumDate').textContent = dateInput.value === todayISO ? 'Today (' + dateInput.value + ')' : dateInput.value;
+                document.getElementById('sumTime').textContent = selectedTime;
+                document.getElementById('sumZone').textContent = zoneSelect.value;
+                document.getElementById('sumFee').textContent = dispatchFee === 0 ? 'Free' : formatKES(dispatchFee);
+                document.getElementById('sumTotal').textContent = formatKES(total);
+              }
+          
+              // Event listeners for form updates
+              serviceSelect.addEventListener('change', updateSummary);
+              barberSelect.addEventListener('change', updateSummary);
+              dateInput.addEventListener('change', updateSummary);
+              zoneSelect.addEventListener('change', updateSummary);
+          
+              // Time Slot Selection
+              timePills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                  timePills.forEach(p => p.classList.remove('active'));
+                  pill.classList.add('active');
+                  selectedTime = pill.dataset.time;
+                  updateSummary();
+                });
+              });
+          
+              // Pre-select service from Menu cards
+              document.querySelectorAll('.btn-select-service').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  const chosenService = btn.dataset.service;
+                  serviceSelect.value = chosenService;
+                  updateSummary();
+                  document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+                });
+              });
+          
+              // Form Submission & Confirmation Modal
+              const bookingForm = document.getElementById('bookingForm');
+              const confirmModal = document.getElementById('confirmModal');
+              const closeModal = document.getElementById('closeModal');
+          
+              bookingForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+          
+                const clientName = document.getElementById('clientName').value.trim();
+                const clientPhone = document.getElementById('clientPhone').value.trim();
+                const address = document.getElementById('addressInput').value.trim();
+                const notes = document.getElementById('notesInput').value.trim();
+                const payment = document.getElementById('paymentMethod').value;
+          
+                const refCode = 'ROG-' + Math.floor(1000 + Math.random() * 9000);
+                const totalStr = document.getElementById('sumTotal').textContent;
+          
+                document.getElementById('bookingRef').textContent = 'REF #' + refCode;
+                document.getElementById('modalName').textContent = clientName;
+          
+                document.getElementById('modalDetails').innerHTML = `
+                  <p><strong>Service:</strong> ${serviceSelect.value}</p>
+                  <p><strong>Barber:</strong> ${barberSelect.value}</p>
+                  <p><strong>When:</strong> ${dateInput.value} at ${selectedTime}</p>
+                  <p><strong>Location:</strong> ${zoneSelect.value} — ${address}</p>
+                  <p><strong>Payment:</strong> ${payment} (${totalStr})</p>
+                `;
+          
+                // Prepare WhatsApp dispatch message (replace 254700123456 with your actual business number)
+                const waMessage = encodeURIComponent(
+                  `Hello Ronny on the Go! New Booking (${refCode}):\n` +
+                  `Name: ${clientName}\n` +
+                  `Phone: ${clientPhone}\n` +
+                  `Service: ${serviceSelect.value} (${totalStr})\n` +
+                  `Barber: ${barberSelect.value}\n` +
+                  `Date/Time: ${dateInput.value} at ${selectedTime}\n` +
+                  `Location: ${zoneSelect.value}, ${address}\n` +
+                  `Notes: ${notes || 'None'}`
+                );
+                document.getElementById('whatsappBtn').href = `https://wa.me/254700123456?text=${waMessage}`;
+          
+                confirmModal.classList.add('open');
+              });
+          
+              closeModal.addEventListener('click', () => {
+                confirmModal.classList.remove('open');
+                bookingForm.reset();
+                dateInput.value = todayISO;
+                updateSummary();
+              });
+          
+              confirmModal.addEventListener('click', (e) => {
+                if (e.target === confirmModal) {
+                  confirmModal.classList.remove('open');
+                }
+              });
+          
+              // Initial summary render
+              updateSummary();
+            </script>
+          </body>
+          </html>
