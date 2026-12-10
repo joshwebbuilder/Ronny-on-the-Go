@@ -828,6 +828,8 @@
       border-radius: var(--radius-lg);
       max-width: 490px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 2.5rem;
       text-align: center;
       border: 2px solid var(--olive-deep);
@@ -1083,7 +1085,7 @@
             <span class="duration">&#9201; 45 Minutes</span>
             <p>Precision skin, taper, or scissor cut tailored to your head shape, finished with a crisp razor hairline and soothing aloe mist.</p>
           </div>
-          <button class="btn-select-service" data-service="The Executive Fade" data-price="1800">Select This Cut</button>
+          <button type="button" class="btn-select-service" data-service="The Executive Fade" data-price="1800">Select This Cut</button>
         </div>
 
         <div class="service-card featured">
@@ -1096,7 +1098,7 @@
             <span class="duration">&#9201; 65 Minutes</span>
             <p>Our signature haircut + full beard sculpt, steam hot-towel treatment, facial scrub, and organic cedarwood oil finish.</p>
           </div>
-          <button class="btn-select-service" data-service="The Full Ronny" data-price="2800">Select This Package</button>
+          <button type="button" class="btn-select-service" data-service="The Full Ronny" data-price="2800">Select This Package</button>
         </div>
 
         <div class="service-card">
@@ -1108,7 +1110,7 @@
             <span class="duration">&#9201; 30 Minutes</span>
             <p>Sharp beard shaping, cheek &amp; neck straight-razor detailing, eucalyptus hot towel, and conditioning balm massage.</p>
           </div>
-          <button class="btn-select-service" data-service="Beard Sculpt & Hot Towel" data-price="1300">Select Beard Care</button>
+          <button type="button" class="btn-select-service" data-service="Beard Sculpt & Hot Towel" data-price="1300">Select Beard Care</button>
         </div>
 
         <div class="service-card">
@@ -1120,7 +1122,7 @@
             <span class="duration">&#9201; 80 Minutes</span>
             <p>Two back-to-back tailored haircuts in the comfort of your home. Patient, kid-friendly care included.</p>
           </div>
-          <button class="btn-select-service" data-service="Father & Son Duo" data-price="3200">Select Duo Pack</button>
+          <button type="button" class="btn-select-service" data-service="Father & Son Duo" data-price="3200">Select Duo Pack</button>
         </div>
       </div>
     </div>
@@ -1348,19 +1350,25 @@
       </p>
       <div class="modal-details" id="modalDetails"></div>
       <div class="modal-actions">
-        <a href="#" id="whatsappBtn" target="_blank" class="btn btn-primary">Send Details via WhatsApp</a>
+        <a href="#" id="whatsappBtn" target="_blank" rel="noopener" class="btn btn-primary">Send Details via WhatsApp</a>
         <button type="button" class="btn btn-outline" id="closeModal">Done</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Set current year and default date (today)
+    // Set current year and default local date (today)
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+    const now = new Date();
+    const todayISO = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('-');
+
     const dateInput = document.getElementById('dateInput');
-    const todayISO = new Date().toISOString().split('T')[0];
     dateInput.value = todayISO;
     dateInput.min = todayISO;
 
@@ -1375,7 +1383,7 @@
     }
 
     // Form & Summary Elements
-    const form = document.getElementById('form');
+    const form = document.getElementById('form') || document.getElementById('bookingForm');
     const submitBtn = form.querySelector('button[type="submit"]');
     const serviceSelect = document.getElementById('serviceSelect');
     const barberSelect = document.getElementById('barberSelect');
@@ -1471,29 +1479,70 @@
       });
     });
 
-    // Web3Forms Submission Handler
+    // Confirmation Modal Controls
     const confirmModal = document.getElementById('confirmModal');
     const closeModal = document.getElementById('closeModal');
 
+    function showStatus(message, isError = false) {
+      formStatus.textContent = message;
+      formStatus.style.display = 'block';
+      formStatus.style.background = isError ? '#F8E2DC' : '#E3ECD8';
+      formStatus.style.color = isError ? '#8C2F1B' : '#2B3B2E';
+    }
+
+    function openConfirmationModal({ refCode, clientName, clientPhone, service, barber, date, time, zone, address, payment, totalStr, notes }) {
+      document.getElementById('bookingRef').textContent = 'REF #' + refCode;
+      document.getElementById('modalName').textContent = clientName;
+      document.getElementById('modalDetails').innerHTML = `
+        <p><strong>Service:</strong> ${service}</p>
+        <p><strong>Barber:</strong> ${barber}</p>
+        <p><strong>When:</strong> ${date} at ${time}</p>
+        <p><strong>Location:</strong> ${zone} — ${address}</p>
+        <p><strong>Payment:</strong> ${payment} (${totalStr})</p>
+      `;
+
+      const waMessage = encodeURIComponent(
+        `Hello Ronny on the Go! New Booking (${refCode}):\n` +
+        `Name: ${clientName}\n` +
+        `Phone: ${clientPhone}\n` +
+        `Service: ${service} (${totalStr})\n` +
+        `Barber: ${barber}\n` +
+        `Date/Time: ${date} at ${time}\n` +
+        `Location: ${zone}, ${address}\n` +
+        `Notes: ${notes || 'None'}`
+      );
+      document.getElementById('whatsappBtn').href = `https://wa.me/254700123456?text=${waMessage}`;
+      confirmModal.classList.add('open');
+    }
+
+    // Web3Forms Submission Handler (JSON POST avoids redirect/CORS failures)
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const clientName = document.getElementById('clientName').value.trim();
-      const clientPhone = document.getElementById('clientPhone').value.trim();
-      const address = document.getElementById('addressInput').value.trim();
-      const notes = document.getElementById('notesInput').value.trim();
-      const refCode = 'ROG-' + Math.floor(1000 + Math.random() * 9000);
-      const totalStr = totalEl.textContent;
+      // Capture booking details before any form reset
+      const bookingDetails = {
+        refCode: 'ROG-' + Math.floor(1000 + Math.random() * 9000),
+        clientName: document.getElementById('clientName').value.trim(),
+        clientPhone: document.getElementById('clientPhone').value.trim(),
+        service: serviceSelect.value,
+        barber: barberSelect.value,
+        date: dateInput.value,
+        time: selectedTime,
+        zone: zoneSelect.value,
+        address: document.getElementById('addressInput').value.trim(),
+        payment: paymentMethod.value,
+        totalStr: totalEl.textContent,
+        notes: document.getElementById('notesInput').value.trim()
+      };
 
-      // Populate reference & dynamic subject before creating FormData
-      refInput.value = refCode;
-      subjectInput.value = `New Booking #${refCode} — ${clientName} (${serviceSelect.value})`;
+      refInput.value = bookingDetails.refCode;
+      subjectInput.value = `New Booking #${bookingDetails.refCode} — ${bookingDetails.clientName} (${bookingDetails.service})`;
 
       const formData = new FormData(form);
       formData.append("access_key", "8b471b2d-fcbe-4125-a421-23042e845388");
+      const jsonPayload = JSON.stringify(Object.fromEntries(formData));
 
       const originalText = submitBtn.textContent;
-
       submitBtn.textContent = "Sending...";
       submitBtn.disabled = true;
       formStatus.style.display = 'none';
@@ -1501,34 +1550,18 @@
       try {
         const response = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
-          body: formData
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: jsonPayload
         });
 
         const data = await response.json();
 
-        if (response.ok) {
-          document.getElementById('bookingRef').textContent = 'REF #' + refCode;
-          document.getElementById('modalName').textContent = clientName;
-          document.getElementById('modalDetails').innerHTML = `
-            <p><strong>Service:</strong> ${serviceSelect.value}</p>
-            <p><strong>Barber:</strong> ${barberSelect.value}</p>
-            <p><strong>When:</strong> ${dateInput.value} at ${selectedTime}</p>
-            <p><strong>Location:</strong> ${zoneSelect.value} — ${address}</p>
-            <p><strong>Payment:</strong> ${paymentMethod.value} (${totalStr})</p>
-          `;
-
-          const waMessage = encodeURIComponent(
-            `Hello Ronny on the Go! New Booking (${refCode}):\n` +
-            `Name: ${clientName}\n` +
-            `Phone: ${clientPhone}\n` +
-            `Service: ${serviceSelect.value} (${totalStr})\n` +
-            `Barber: ${barberSelect.value}\n` +
-            `Date/Time: ${dateInput.value} at ${selectedTime}\n` +
-            `Location: ${zoneSelect.value}, ${address}\n` +
-            `Notes: ${notes || 'None'}`
-          );
-          document.getElementById('whatsappBtn').href = `https://wa.me/254700123456?text=${waMessage}`;
-          confirmModal.classList.add('open');
+        if (response.ok && data.success) {
+          showStatus(`Booking #${bookingDetails.refCode} confirmed! Details sent.`, false);
+          openConfirmationModal(bookingDetails);
 
           form.reset();
           dateInput.value = todayISO;
@@ -1537,16 +1570,12 @@
           selectedTime = '10:30 AM';
           updateSummary(false);
         } else {
-          formStatus.textContent = "Error: " + data.message;
-          formStatus.style.display = 'block';
-          formStatus.style.background = '#F8E2DC';
-          formStatus.style.color = '#8C2F1B';
+          const errMsg = data.message || data.body?.message || "Could not send booking.";
+          showStatus("Error: " + errMsg, true);
         }
       } catch (error) {
-        formStatus.textContent = "Something went wrong. Please try again or call +254 700 123 456.";
-        formStatus.style.display = 'block';
-        formStatus.style.background = '#F8E2DC';
-        formStatus.style.color = '#8C2F1B';
+        console.error("Web3Forms submission error:", error);
+        showStatus("Something went wrong sending your booking. Please try again or call +254 700 123 456.", true);
       } finally {
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
@@ -1556,6 +1585,9 @@
     closeModal.addEventListener('click', () => confirmModal.classList.remove('open'));
     confirmModal.addEventListener('click', (e) => {
       if (e.target === confirmModal) confirmModal.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') confirmModal.classList.remove('open');
     });
 
     // Scroll-Reveal Animation Observer (for animations.css)
@@ -1576,7 +1608,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.14 });
+    }, { threshold: 0.05 });
 
     animatedTargets.forEach(el => revealObserver.observe(el));
 
