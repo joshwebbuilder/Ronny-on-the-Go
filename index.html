@@ -1136,14 +1136,10 @@
       </div>
 
       <div class="booking-wrapper">
-        <form
-          class="booking-form-card"
-          id="bookingForm"
-          action="https://formspree.io/f/xdegvzlz"
-          method="POST"
-        >
-          <!-- Hidden fields sent to Formspree -->
-          <input type="hidden" name="_subject" id="subjectInput" value="New Ronny on the Go Booking" />
+        <form class="booking-form-card" id="form" method="POST">
+          <!-- Hidden fields sent to Web3Forms -->
+          <input type="hidden" name="from_name" value="Ronny on the Go" />
+          <input type="hidden" name="subject" id="subjectInput" value="New Ronny on the Go Booking" />
           <input type="hidden" name="booking_reference" id="refInput" value="" />
           <input type="hidden" name="arrival_time" id="timeInput" value="10:30 AM" />
           <input type="hidden" name="dispatch_fee" id="feeInput" value="Free" />
@@ -1233,7 +1229,7 @@
 
           <p id="formStatus" style="display: none; margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.9rem; font-weight: 600;"></p>
 
-          <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 1rem;">
+          <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 1rem;">
             Confirm Mobile Barber Booking
           </button>
         </form>
@@ -1379,14 +1375,15 @@
     }
 
     // Form & Summary Elements
-    const bookingForm = document.getElementById('bookingForm');
+    const form = document.getElementById('form');
+    const submitBtn = form.querySelector('button[type="submit"]');
     const serviceSelect = document.getElementById('serviceSelect');
     const barberSelect = document.getElementById('barberSelect');
     const zoneSelect = document.getElementById('zoneSelect');
     const paymentMethod = document.getElementById('paymentMethod');
     const timePills = document.querySelectorAll('.time-pill');
 
-    // Hidden inputs for Formspree
+    // Hidden inputs for Web3Forms
     const timeInput = document.getElementById('timeInput');
     const feeInput = document.getElementById('feeInput');
     const totalInput = document.getElementById('totalInput');
@@ -1394,7 +1391,6 @@
     const subjectInput = document.getElementById('subjectInput');
 
     const totalEl = document.getElementById('sumTotal');
-    const submitBtn = document.getElementById('submitBtn');
     const formStatus = document.getElementById('formStatus');
 
     let selectedTime = '10:30 AM';
@@ -1405,7 +1401,7 @@
 
     function triggerPricePulse() {
       totalEl.classList.remove('price-updated');
-      void totalEl.offsetWidth; // restart animation
+      void totalEl.offsetWidth;
       totalEl.classList.add('price-updated');
     }
 
@@ -1420,7 +1416,6 @@
       const feeText = dispatchFee === 0 ? 'Free' : formatKES(dispatchFee);
       const totalText = formatKES(servicePrice + dispatchFee);
 
-      // Format readable date
       let dateText = dateInput.value;
       if (dateInput.value === todayISO) {
         dateText = 'Today (' + dateInput.value + ')';
@@ -1433,7 +1428,6 @@
         });
       }
 
-      // Update visible summary
       document.getElementById('sumService').textContent = serviceSelect.value;
       document.getElementById('sumBarber').textContent = barberSelect.value.split('(')[0].trim();
       document.getElementById('sumDate').textContent = dateText;
@@ -1443,7 +1437,7 @@
       document.getElementById('sumFee').textContent = feeText;
       totalEl.textContent = totalText;
 
-      // Sync hidden Formspree inputs
+      // Sync hidden Web3Forms inputs
       timeInput.value = selectedTime;
       feeInput.value = feeText;
       totalInput.value = totalText;
@@ -1477,11 +1471,11 @@
       });
     });
 
-    // Submit Booking to Formspree via Fetch + Show Confirmation Modal
+    // Web3Forms Submission Handler
     const confirmModal = document.getElementById('confirmModal');
     const closeModal = document.getElementById('closeModal');
 
-    bookingForm.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const clientName = document.getElementById('clientName').value.trim();
@@ -1491,21 +1485,26 @@
       const refCode = 'ROG-' + Math.floor(1000 + Math.random() * 9000);
       const totalStr = totalEl.textContent;
 
-      // Populate reference & dynamic email subject before sending
+      // Populate reference & dynamic subject before creating FormData
       refInput.value = refCode;
       subjectInput.value = `New Booking #${refCode} — ${clientName} (${serviceSelect.value})`;
 
-      // Loading UI state
+      const formData = new FormData(form);
+      formData.append("access_key", "8b471b2d-fcbe-4125-a421-23042e845388");
+
+      const originalText = submitBtn.textContent;
+
+      submitBtn.textContent = "Sending...";
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending Booking...';
       formStatus.style.display = 'none';
 
       try {
-        const response = await fetch(bookingForm.action, {
-          method: bookingForm.method,
-          body: new FormData(bookingForm),
-          headers: { 'Accept': 'application/json' }
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          body: formData
         });
+
+        const data = await response.json();
 
         if (response.ok) {
           document.getElementById('bookingRef').textContent = 'REF #' + refCode;
@@ -1531,24 +1530,26 @@
           document.getElementById('whatsappBtn').href = `https://wa.me/254700123456?text=${waMessage}`;
           confirmModal.classList.add('open');
 
-          bookingForm.reset();
+          form.reset();
           dateInput.value = todayISO;
           timePills.forEach(p => p.classList.remove('active'));
           document.querySelector('.time-pill[data-time="10:30 AM"]').classList.add('active');
           selectedTime = '10:30 AM';
           updateSummary(false);
         } else {
-          const data = await response.json();
-          throw new Error(data.errors ? data.errors.map(err => err.message).join(', ') : 'Submission failed.');
+          formStatus.textContent = "Error: " + data.message;
+          formStatus.style.display = 'block';
+          formStatus.style.background = '#F8E2DC';
+          formStatus.style.color = '#8C2F1B';
         }
-      } catch (err) {
-        formStatus.textContent = 'Oops! Could not send booking right now. Please try again or call +254 700 123 456.';
+      } catch (error) {
+        formStatus.textContent = "Something went wrong. Please try again or call +254 700 123 456.";
         formStatus.style.display = 'block';
         formStatus.style.background = '#F8E2DC';
         formStatus.style.color = '#8C2F1B';
       } finally {
+        submitBtn.textContent = originalText;
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm Mobile Barber Booking';
       }
     });
 
