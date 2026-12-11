@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ronny on the Go | Dial-a-Barber Mobile Grooming</title>
-  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1235,6 +1234,10 @@
           <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 1rem;">
             Confirm Mobile Barber Booking
           </button>
+
+          <button type="button" id="directWhatsappBtn" class="btn btn-outline" style="width: 100%; font-size: 0.95rem; padding: 0.9rem; margin-top: 0.75rem;">
+            Or Send Booking Directly via WhatsApp
+          </button>
         </form>
 
         <!-- Live Booking Summary -->
@@ -1351,13 +1354,19 @@
       </p>
       <div class="modal-details" id="modalDetails"></div>
       <div class="modal-actions">
-        <a href="#" id="whatsappBtn" target="_blank" rel="noopener" class="btn btn-primary">Send Details via WhatsApp</a>
+        <a href="#" id="whatsappBtn" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Send Details via WhatsApp</a>
         <button type="button" class="btn btn-outline" id="closeModal">Done</button>
       </div>
     </div>
   </div>
 
   <script>
+    // =========================================================
+    // PUT RONNY'S REAL ACTIVE WHATSAPP NUMBER HERE
+    // Accepts formats like "254712345678", "0712345678", or "+254 712 345 678"
+    // =========================================================
+    const RONNY_WHATSAPP = "254700123456";
+
     // Set current year and default local date (today)
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -1386,6 +1395,7 @@
     // Form & Summary Elements
     const form = document.getElementById('form') || document.getElementById('bookingForm');
     const submitBtn = form.querySelector('button[type="submit"]');
+    const directWhatsappBtn = document.getElementById('directWhatsappBtn');
     const serviceSelect = document.getElementById('serviceSelect');
     const barberSelect = document.getElementById('barberSelect');
     const zoneSelect = document.getElementById('zoneSelect');
@@ -1406,6 +1416,16 @@
 
     function formatKES(num) {
       return 'KES ' + Number(num).toLocaleString();
+    }
+
+    function formatWhatsAppNumber(num) {
+      let clean = String(num).replace(/\D/g, ''); // strip +, spaces, dashes
+      if (clean.startsWith('0')) {
+        clean = '254' + clean.slice(1);
+      } else if (clean.length === 9) {
+        clean = '254' + clean;
+      }
+      return clean;
     }
 
     function triggerPricePulse() {
@@ -1480,48 +1500,8 @@
       });
     });
 
-    // Confirmation Modal Controls
-    const confirmModal = document.getElementById('confirmModal');
-    const closeModal = document.getElementById('closeModal');
-
-    function showStatus(message, isError = false) {
-      formStatus.textContent = message;
-      formStatus.style.display = 'block';
-      formStatus.style.background = isError ? '#F8E2DC' : '#E3ECD8';
-      formStatus.style.color = isError ? '#8C2F1B' : '#2B3B2E';
-    }
-
-    function openConfirmationModal({ refCode, clientName, clientPhone, service, barber, date, time, zone, address, payment, totalStr, notes }) {
-      document.getElementById('bookingRef').textContent = 'REF #' + refCode;
-      document.getElementById('modalName').textContent = clientName;
-      document.getElementById('modalDetails').innerHTML = `
-        <p><strong>Service:</strong> ${service}</p>
-        <p><strong>Barber:</strong> ${barber}</p>
-        <p><strong>When:</strong> ${date} at ${time}</p>
-        <p><strong>Location:</strong> ${zone} — ${address}</p>
-        <p><strong>Payment:</strong> ${payment} (${totalStr})</p>
-      `;
-
-      const waMessage = encodeURIComponent(
-        `Hello Ronny on the Go! New Booking (${refCode}):\n` +
-        `Name: ${clientName}\n` +
-        `Phone: ${clientPhone}\n` +
-        `Service: ${service} (${totalStr})\n` +
-        `Barber: ${barber}\n` +
-        `Date/Time: ${date} at ${time}\n` +
-        `Location: ${zone}, ${address}\n` +
-        `Notes: ${notes || 'None'}`
-      );
-      document.getElementById('whatsappBtn').href = `https://wa.me/254700123456?text=${waMessage}`;
-      confirmModal.classList.add('open');
-    }
-
-    // Web3Forms Submission Handler (JSON POST avoids redirect/CORS failures)
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      // Capture booking details before any form reset
-      const bookingDetails = {
+    function getBookingDetails() {
+      return {
         refCode: 'ROG-' + Math.floor(1000 + Math.random() * 9000),
         clientName: document.getElementById('clientName').value.trim(),
         clientPhone: document.getElementById('clientPhone').value.trim(),
@@ -1535,7 +1515,71 @@
         totalStr: totalEl.textContent,
         notes: document.getElementById('notesInput').value.trim()
       };
+    }
 
+    function buildWhatsAppUrl(details) {
+      const waNumber = formatWhatsAppNumber(RONNY_WHATSAPP);
+      const waMessage = encodeURIComponent(
+        `Hello Ronny on the Go! New Booking (${details.refCode}):\n` +
+        `Name: ${details.clientName}\n` +
+        `Phone: ${details.clientPhone}\n` +
+        `Service: ${details.service} (${details.totalStr})\n` +
+        `Barber: ${details.barber}\n` +
+        `Date/Time: ${details.date} at ${details.time}\n` +
+        `Location: ${details.zone}, ${details.address}\n` +
+        `Payment: ${details.payment}\n` +
+        `Notes: ${details.notes || 'None'}`
+      );
+      return `https://wa.me/${waNumber}?text=${waMessage}`;
+    }
+
+    // Confirmation Modal & Status Helpers
+    const confirmModal = document.getElementById('confirmModal');
+    const closeModal = document.getElementById('closeModal');
+
+    function showStatus(message, isError = false) {
+      formStatus.textContent = message;
+      formStatus.style.display = 'block';
+      formStatus.style.background = isError ? '#F8E2DC' : '#E3ECD8';
+      formStatus.style.color = isError ? '#8C2F1B' : '#2B3B2E';
+    }
+
+    function openConfirmationModal(details) {
+      document.getElementById('bookingRef').textContent = 'REF #' + details.refCode;
+      document.getElementById('modalName').textContent = details.clientName;
+      document.getElementById('modalDetails').innerHTML = `
+        <p><strong>Service:</strong> ${details.service}</p>
+        <p><strong>Barber:</strong> ${details.barber}</p>
+        <p><strong>When:</strong> ${details.date} at ${details.time}</p>
+        <p><strong>Location:</strong> ${details.zone} — ${details.address}</p>
+        <p><strong>Payment:</strong> ${details.payment} (${details.totalStr})</p>
+      `;
+
+      const waUrl = buildWhatsAppUrl(details);
+      const whatsappBtn = document.getElementById('whatsappBtn');
+      whatsappBtn.href = waUrl;
+      whatsappBtn.onclick = (e) => {
+        e.preventDefault();
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      };
+
+      confirmModal.classList.add('open');
+    }
+
+    // Direct WhatsApp Button on the Form
+    if (directWhatsappBtn) {
+      directWhatsappBtn.addEventListener('click', () => {
+        if (!form.reportValidity()) return;
+        const details = getBookingDetails();
+        window.open(buildWhatsAppUrl(details), '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    // Web3Forms Submission Handler (JSON POST avoids redirect/CORS failures)
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const bookingDetails = getBookingDetails();
       refInput.value = bookingDetails.refCode;
       subjectInput.value = `New Booking #${bookingDetails.refCode} — ${bookingDetails.clientName} (${bookingDetails.service})`;
 
@@ -1576,7 +1620,7 @@
         }
       } catch (error) {
         console.error("Web3Forms submission error:", error);
-        showStatus("Something went wrong sending your booking. Please try again or call +254 700 123 456.", true);
+        showStatus("Something went wrong sending your booking. Please try again or use WhatsApp below.", true);
       } finally {
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
